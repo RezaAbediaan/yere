@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>YARE - Tic Tac Toe</title>
+<style>
+  body { font-family: Arial; text-align: center; margin-top: 30px; background:#f0f0f0;}
+  #board { display: grid; grid-template-columns: repeat(3, 100px); grid-gap: 5px; margin:auto;}
+  .cell { width:100px; height:100px; font-size:50px; display:flex; justify-content:center; align-items:center; background:#fff; cursor:pointer; border-radius:10px; }
+  .info { margin-top:20px; font-size:18px;}
+</style>
+</head>
+<body>
+
+<h2>🎮 YARE - Tic Tac Toe</h2>
+<div id="board"></div>
+<div class="info" id="info">نوبت: 🩵</div>
+<div class="info" id="score">امتیاز: 🩵0 | 🩷0</div>
+
+<script>
+let board = Array(9).fill(null);
+let turn = 0; // 0 = آبی, 1 = صورتی
+let placed = [0,0];
+let phase = "place"; // place / move
+let selected = null;
+let score = [0,0];
+let emojis = ["🩵","🩷"];
+
+const boardDiv = document.getElementById("board");
+const infoDiv = document.getElementById("info");
+const scoreDiv = document.getElementById("score");
+
+function checkWin(emoji){
+    const wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+    return wins.some(line => line.every(i => board[i] === emoji));
+}
+
+function updateUI(){
+    boardDiv.innerHTML = "";
+    board.forEach((cell, idx)=>{
+        const div = document.createElement("div");
+        div.className = "cell";
+        div.textContent = cell?cell:"";
+        div.addEventListener("click", ()=> handleClick(idx));
+        boardDiv.appendChild(div);
+    });
+    infoDiv.textContent = phase==="place" ? `نوبت: ${emojis[turn]}` : selected===null ? `🔄 مهره ${emojis[turn]} را انتخاب کن` : `🔄 مهره ${emojis[turn]} را جا به جا کن`;
+    scoreDiv.textContent = `امتیاز: 🩵${score[0]} | 🩷${score[1]}`;
+}
+
+function handleClick(idx){
+    const emoji = emojis[turn];
+    if(phase==="place"){
+        if(board[idx]) return;
+        board[idx]=emoji;
+        placed[turn]++;
+        if(checkWin(emoji)){ score[turn]++; resetBoard(); return; }
+        if(placed[0]+placed[1]===6){ phase="move"; selected=null; }
+        turn = 1-turn;
+    } else { // move phase
+        if(selected===null){
+            if(board[idx]!==emoji) return;
+            selected=idx;
+        } else {
+            if(board[idx]) return;
+            board[idx]=emoji;
+            board[selected]=null;
+            selected=null;
+            if(checkWin(emoji)){ score[turn]++; resetBoard(); return; }
+            turn = 1-turn;
+        }
+    }
+    updateUI();
+}
+
+function resetBoard(){
+    board.fill(null);
+    placed = [0,0];
+    phase="place";
+    turn=0;
+    selected=null;
+    updateUI();
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
